@@ -15,11 +15,16 @@ import androidx.lifecycle.lifecycleScope
 import com.example.myrecipeapp.data.repository.RecipeRepository
 import com.example.myrecipeapp.ui.theme.MyRecipeAppTheme
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.launch
 import androidx.activity.viewModels
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.myrecipeapp.ui.RecipeDetailScreen
 import com.example.myrecipeapp.ui.RecipeListScreen
 import com.example.myrecipeapp.viewmodel.RecipeViewModel
-
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 class MainActivity : ComponentActivity() {
     private val vm: RecipeViewModel by viewModels()
 
@@ -28,12 +33,26 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MyRecipeAppTheme {
+                var selectedId by rememberSaveable { mutableStateOf<Int?>(null) }
+                val recipe = selectedId?.let { vm.findById(it) }
+
+                // the phone's back gesture closes the details first
+                BackHandler(enabled = recipe != null) { selectedId = null }
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    RecipeListScreen(
-                        vm = vm,
-                        onRecipeClick = { /* details screen comes next */ },
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    if (recipe != null) {
+                        RecipeDetailScreen(
+                            recipe = recipe,
+                            onBack = { selectedId = null },
+                            modifier = Modifier.padding(innerPadding)
+                        )
+                    } else {
+                        RecipeListScreen(
+                            vm = vm,
+                            onRecipeClick = { selectedId = it.id },
+                            modifier = Modifier.padding(innerPadding)
+                        )
+                    }
                 }
             }
         }

@@ -31,7 +31,11 @@ class RecipeViewModel(
     val isRefreshing: StateFlow<Boolean> = _isRefreshing
 
     private var allRecipes: List<Recipe> = emptyList()
-    private var query: String? = null
+    // make the query readable (the list screen needs it), but only settable inside
+    var query: String? = null
+        private set                      // replaces: private var query: String? = null
+
+    fun findById(id: Int): Recipe? = allRecipes.firstOrNull { it.id == id }
 
     init { load() }
 

@@ -30,7 +30,7 @@ fun RecipeListScreen(
     val state by vm.state.collectAsState()
     val selected by vm.difficulty.collectAsState()
     val refreshing by vm.isRefreshing.collectAsState()
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf(vm.query ?: "") }
 
     Column(modifier = modifier.fillMaxSize()) {
         // search runs on submit, not on every keystroke
