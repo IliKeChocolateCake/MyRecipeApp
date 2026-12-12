@@ -16,16 +16,22 @@ import com.example.myrecipeapp.data.repository.RecipeRepository
 import com.example.myrecipeapp.ui.theme.MyRecipeAppTheme
 import android.util.Log
 import kotlinx.coroutines.launch
+import androidx.activity.viewModels
+import com.example.myrecipeapp.ui.RecipeListScreen
+import com.example.myrecipeapp.viewmodel.RecipeViewModel
 
 class MainActivity : ComponentActivity() {
+    private val vm: RecipeViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             MyRecipeAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
+                    RecipeListScreen(
+                        vm = vm,
+                        onRecipeClick = { /* details screen comes next */ },
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
