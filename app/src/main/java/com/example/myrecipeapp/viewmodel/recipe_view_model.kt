@@ -99,8 +99,7 @@ class RecipeViewModel(
             } catch (e: Exception) {
                 loadMoreError = e.message ?: "Couldn't load more recipes"
             } finally {
-                isLoadingMore = true
-                loadMoreError = null
+                isLoadingMore = false
                 publish()          // add this, so the spinner replaces the error text
             }
         }
