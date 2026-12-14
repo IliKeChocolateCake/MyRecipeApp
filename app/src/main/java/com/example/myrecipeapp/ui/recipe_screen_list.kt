@@ -95,14 +95,36 @@ fun RecipeListScreen(
                             Text("No recipes match.")
                         }
                     } else {
-                        LazyColumn(
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(s.recipes, key = { it.id }) { recipe ->
-                                RecipeCard(recipe, onClick = { onRecipeClick(recipe) })
+
+                        if (s.recipes.isEmpty()) {
+                            Box(Modifier.fillMaxSize(), Alignment.Center) {
+                                when {
+                                    s.loadMoreError != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(s.loadMoreError)
+                                        TextButton(onClick = { vm.loadMore() }) { Text("Retry") }
+                                    }
+                                    s.canLoadMore -> {
+                                        CircularProgressIndicator()
+                                        LaunchedEffect(s.loadedCount) { vm.loadMore() }
+                                    }
+                                    else -> Text("No recipes match.")
+                                }
                             }
+                        } else {
+                            // your existing LazyColumn
+
+                         LazyColumn(
+                                                        contentPadding = PaddingValues(16.dp),
+                                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                                    ) {
+                                                        items(s.recipes, key = { it.id }) { recipe ->
+                                                            RecipeCard(recipe, onClick = { onRecipeClick(recipe) })
+                                                        }
+
+
+                                                    }
                         }
+
                     }
                 }
             }
