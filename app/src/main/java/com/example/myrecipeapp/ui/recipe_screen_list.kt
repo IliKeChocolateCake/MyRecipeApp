@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 
@@ -20,7 +21,6 @@ import com.example.myrecipeapp.data.model.Recipe
 import com.example.myrecipeapp.viewmodel.RecipeViewModel
 import com.example.myrecipeapp.viewmodel.UiState
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeListScreen(
     vm: RecipeViewModel,
@@ -95,36 +95,42 @@ fun RecipeListScreen(
                             Text("No recipes match.")
                         }
                     } else {
+                        val listState = rememberLazyListState()
 
-                        if (s.recipes.isEmpty()) {
-                            Box(Modifier.fillMaxSize(), Alignment.Center) {
-                                when {
-                                    s.loadMoreError != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(s.loadMoreError)
-                                        TextButton(onClick = { vm.loadMore() }) { Text("Retry") }
-                                    }
-                                    s.canLoadMore -> {
-                                        CircularProgressIndicator()
-                                        LaunchedEffect(s.loadedCount) { vm.loadMore() }
-                                    }
-                                    else -> Text("No recipes match.")
-                                }
+                        // Trigger loadMore() when scrolled within 3 items of the bottom
+                        val shouldLoadMore by remember {
+                            derivedStateOf {
+                                val totalItems = listState.layoutInfo.totalItemsCount
+                                val lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                                totalItems > 0 && lastVisibleIndex >= totalItems - 3
                             }
-                        } else {
-                            // your existing LazyColumn
-
-                         LazyColumn(
-                                                        contentPadding = PaddingValues(16.dp),
-                                                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                                                    ) {
-                                                        items(s.recipes, key = { it.id }) { recipe ->
-                                                            RecipeCard(recipe, onClick = { onRecipeClick(recipe) })
-                                                        }
-
-
-                                                    }
                         }
 
+                        LaunchedEffect(shouldLoadMore) {
+                            if (shouldLoadMore) {
+                                vm.loadMore()
+                            }
+                        }
+
+                        LazyColumn(
+                            state = listState,
+                            contentPadding = PaddingValues(all = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(s.recipes, key = { it.id }) { recipe ->
+                                RecipeCard(recipe, onClick = { onRecipeClick(recipe) })
+                            }
+
+                            // Optional: show loading indicator at the bottom
+                            // (Make sure `isLoadingMore` is on `s` / `UiState.Success` if you use `s.isLoadingMore`)
+                            if (s.loadMoreError != null) {
+                                item(key = "load_more_error") {
+                                    Button(onClick = { vm.loadMore() }) {
+                                        Text(s.loadMoreError ?: "Retry")
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

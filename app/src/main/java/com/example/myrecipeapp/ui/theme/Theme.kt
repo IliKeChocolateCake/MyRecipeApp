@@ -1,58 +1,57 @@
 package com.example.myrecipeapp.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
+import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = PinkPrimary,
+    onPrimary = PinkOnPrimary,
+    primaryContainer = PinkPrimaryContainer,
+    onPrimaryContainer = PinkOnPrimaryContainer,
+    secondary = RoseSecondary,
+    secondaryContainer = RoseSecondaryContainer,
+    background = RoseBackground,
+    surface = RoseBackground,
+    onSurface = RoseOnSurface,
+    surfaceVariant = RoseSurfaceVariant,
+    onSurfaceVariant = RoseOnSurfaceVariant,
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFFF0F2),
+    surfaceContainer = Color(0xFFFCEAEC),
+    surfaceContainerHigh = Color(0xFFF6E4E7),
+    surfaceContainerHighest = Color(0xFFF0DEE1)
+)
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val DarkColorScheme = darkColorScheme(
+    primary = PinkPrimaryDark,
+    onPrimary = PinkOnPrimaryDark,
+    primaryContainer = PinkPrimaryContainerDark,
+    secondary = RoseSecondaryDark,
+    secondaryContainer = RoseSecondaryContainerDark,
+    background = RoseBackgroundDark,
+    surface = RoseBackgroundDark,
+    onSurface = RoseOnSurfaceDark,
+    surfaceVariant = RoseSurfaceVariantDark,
+    onSurfaceVariant = RoseOnSurfaceVariantDark,
+    surfaceContainerLowest = Color(0xFF140C0E),
+    surfaceContainerLow = Color(0xFF22191B),
+    surfaceContainer = Color(0xFF261D1F),
+    surfaceContainerHigh = Color(0xFF312829),
+    surfaceContainerHighest = Color(0xFF3C3234)
 )
 
 @Composable
 fun MyRecipeAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
+        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+        typography = Typography,   // from Type.kt, already in the template
         content = content
     )
 }
